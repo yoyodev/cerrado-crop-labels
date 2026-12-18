@@ -15,7 +15,13 @@ quality-control methods.
 `cerrado_crop_labels_point_year_v1.csv` is the complete public point-year dataset.
 One row represents one stable CEO plot identifier (`plotid`) for one August–July agricultural
 year. It contains 4,080 potential point-years: 170 plots × 24 agricultural years.
-Start year 2001 means August 2001–July 2002; start year 2024 means August 2024–July 2025.
+The numeric `agricultural_year` is the **ending year**, Y: the season runs from August
+of Y−1 through July of Y. Thus, 2001 means August 2000–July 2001, and 2024 means
+August 2023–July 2024. `agricultural_year_label` is formatted as `(Y−1)-Y`, for example
+`2000-2001` and `2023-2024`. The 24 seasons span August 2000 through July 2024.
+This convention also applies to `agricultural_year` in the source-response ledger.
+The year-label correction changes display labels and documentation; numeric CEO years,
+recorded responses, crop classes, coordinates, QC decisions, and subset membership are unchanged.
 Longitude and latitude are decimal degrees, in that order.
 
 All potential records are retained, including missing responses, system conflicts, auxiliary
@@ -31,7 +37,7 @@ one recorded response in the downloaded CEO files and 96 with none. The table ma
   analytical subset reported in the paper; equivalent to filtering the main table on
   `training_candidate_before_cover_filter`. The main table remains the authoritative dataset.
 - `crop_class_mapping.csv`: reference table linking standardized crop classes to their corresponding CEO crop-system, crop-type, or crop-sequence responses and class families.
-- `data_dictionary.csv`: column descriptions and types for the main table.
+- `cerrado_crop_labels_data_dictionary.csv`: column descriptions and types for the main table.
 
 Names, email addresses, assignment notes, and confidence comments are not distributed here.
 The original downloaded CEO response files and internal working files contain identifying
@@ -47,8 +53,8 @@ Repeated records for the same interpreter and point-year in the downloaded CEO r
 are consolidated into one response when their harmonized outcomes are identical.
 Conflicting repeated outcomes are flagged rather than counted as independent responses.
 
-Before QC or cover-crop filtering, the dataset contains 942 three-of-three crop agreements,
-632 two-of-three crop majorities, and 287 two-of-two agreements. The remaining
+Before QC or cover-crop filtering, the dataset contains 926 three-of-three crop agreements,
+628 two-of-three crop majorities, and 303 two-of-two agreements. The remaining
 `label_support_tier` categories cover single responses, system conflicts, crop-class
 disagreements, auxiliary conditions, and missing data; counting this column across all
 4,080 rows reproduces the paper's Table 1.
@@ -77,13 +83,13 @@ for unassigned or unmatched responses, which do not contribute to assigned-inter
 
 Explicit exclusions are:
 
-| Plot IDs | Agricultural-year starts excluded |
+| Plot IDs | Agricultural ending years excluded |
 | --- | --- |
 | 4, 25, 37, 146 | All 24 years |
 | 20 | 2010, 2014, 2019, 2020 |
 | 39, 105, 112, 155 | 2001–2006 |
 
-For plot 11 in agricultural-year start 2006, a CEO interpretation note states:
+For plot 11 in agricultural ending year 2006 (August 2005–July 2006), a CEO interpretation note states:
 "Don't use 2006, very noisy." This specific instruction is recorded as
 `explicit_training_hold = True`: the point-year remains in the complete dataset but is
 omitted from the default crop-label candidate subsets. It is tracked separately from the
@@ -98,11 +104,16 @@ For those records, final coordinates remain the original coordinates and `locati
 explicitly indicates the unresolved relocation. Default training flags hold them out.
 A relocation does not independently establish label accuracy.
 
-The study sampled 150 locations from MapBiomas temporary-crop areas and 20 from an irrigation
-field campaign. `source_sample` is intended to identify which of these two sampling sources
-each plot came from. It is currently blank because a verified table linking individual plot IDs
-to those sources was not available when this release was prepared. The overall sample totals
-are known; the source of each individual plot has not been verified in this release.
+The 170 original locations comprise 150 selected from MapBiomas's national stratified
+validation-reference dataset of 85,152 locations, and 20 sampled from 2019 MapBiomas
+irrigation maps. The 150-site source is confirmed by the study author; individual national
+reference IDs and the original source collection have not been independently matched.
+For the additional 20, the recovered sampling records and recorded user-run 2019 raster
+check support 18 central-pivot locations and two flooding locations. The historical
+irrigation collection has not been established. These are map-selected locations.
+`source_sample` is populated in both point-year tables by joining the recovered ledger on
+`plotid`; the ledger's original coordinates match all 170 locations.Group attribution is documented; independent membership in the
+full national validation file is not claimed. The selected sample does not inherit national validation weights or precision.
 
 ## Cover crops and downstream filtering
 
@@ -151,6 +162,4 @@ authors on request.
 
 ### Citation and license
 
-Use the accompanying article's final bibliographic details to cite this dataset, and state the
-dataset version and the candidate flag or filtering policy used.
-Add the authors' chosen data license to the repository; this preparation step does not assign one.
+Cite the accompanying article when using these data, and identify the dataset version and filtering policy used.

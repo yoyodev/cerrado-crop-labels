@@ -1,12 +1,12 @@
-# Satellite-based, collaborative workflow and dataset for crop-type and crop-rotation labels in the Brazilian Cerrado
+# A satellite-based, collaborative workflow and dataset of remotely interpreted crop type and crop rotation labels in the Brazilian Cerrado
 
-This repository accompanies a study of crop-type and cropping-sequence labeling in the Brazilian Cerrado. Interpreters combined MODIS Enhanced Vegetation Index (EVI) time series with Landsat composites and recorded their observations in Collect Earth Online (CEO). The repository provides the public remotely interpreted crop-label tables and documentation for harmonization, interpreter response support, review, and quality control.
+This repository accompanies a study of crop-type and cropping rotation labeling in the Brazilian Cerrado. Interpreters combined MODIS Enhanced Vegetation Index (EVI) time series with Landsat seasonal composites, phenology-based interpretation guidance, multi-interpreter review and documented quality control; and recorded their observations in Collect Earth Online (CEO). The repository provides the public remotely interpreted crop-label tables and documentation for harmonization, interpreter response support, review, and quality control.
 
 The accompanying paper describes the full sampling design, interpretation protocol, spatial screening, relocation procedures, adjudication, and exclusion criteria. This README provides an overview; [data/README.md](data/README.md) describes the released data and filtering rules in detail.
 
 ## Interpretation workflow
 
-1. Sample locations were selected from MapBiomas temporary-crop areas and an irrigation field campaign.
+1. The sample comprises 150 locations selected from MapBiomas's stratified validation-reference points and 20 sampled from 2019 MapBiomas irrigation maps. Source attribution; these locations are not described as field-campaign observations.
 2. Interpreters screened the spatial context of each point-year using satellite imagery. MODIS EVI time series supplied phenological evidence, while Landsat composites supplied spatial and seasonal context for crop-type and cropping-sequence interpretation.
 3. Each location had three interpreter assignment slots. Available recorded responses were linked to those assignments; duplicated assignments were counted once, and missing responses and repeated records were tracked rather than counted as additional interpreters.
 4. Recorded responses were harmonized into crop classes. Review, adjudication, documented exclusions, and reviewed relocations were recorded where recoverable.
@@ -22,13 +22,13 @@ The main file is [data/cerrado_crop_labels_point_year_v1.csv](data/cerrado_crop_
 | --- | ---: |
 | Sample locations | 170 |
 | Agricultural years | 24 |
-| Agricultural period | August 2001–July 2025 |
+| Agricultural period | August 2000–July 2024 |
 | Potential point-years in the released table | 4,080 |
 | Point-years with at least one recorded CEO response | 3,984 |
 | Point-years without a recorded response | 96 |
 | Point-years marked as documented QC exclusions | 124 |
 
-`agricultural_year` is the start year: 2001 means 2001–2002, and 2024 means 2024–2025. All potential point-years remain in the complete table, including QC-excluded records, missing responses, system conflicts, and non-cropped or irrigated observations. The 124 documented exclusions are marked in columns and remain available for audit; they are not a count of every record omitted from a crop-label subset.
+`agricultural_year` is the **ending year**, Y: each season runs from August of Y−1 through July of Y. Thus, 2001 means August 2000–July 2001, and 2024 means August 2023–July 2024. `agricultural_year_label` uses the format `(Y−1)-Y`, for example `2000-2001` and `2023-2024`. The same ending-year convention applies to the main table, analytical subset, and source-response table. All potential point-years remain in the complete table, including QC-excluded records, missing responses, system conflicts, and non-cropped or irrigated observations. The 124 documented exclusions are marked in columns and remain available for audit; they are not a count of every record omitted from a crop-label subset.
 
 The table includes original and final coordinates, anonymized interpreter responses, harmonized classes, response-support tiers, cover-crop evidence, QC status, and candidate flags. Names, emails, and unstructured interpretation notes are not included in the public release.
 
@@ -40,11 +40,11 @@ The table includes original and final coordinates, anonymized interpreter respon
 | [data/cerrado_crop_label_responses_v1.csv](data/cerrado_crop_label_responses_v1.csv) | Anonymized source-response table with 10,800 records, preserving raw crop-system, crop-type, cropping-sequence, and cover-crop answers. |
 | [data/cerrado_crop_labels_analytical_subset_v1.csv](data/cerrado_crop_labels_analytical_subset_v1.csv) | Derived convenience file: the 1,806-record analytical subset reported in the paper. Equivalent to filtering the main table on `training_candidate_before_cover_filter`. |
 | [data/crop_class_mapping.csv](data/crop_class_mapping.csv) | Mapping from raw CEO crop-system, crop-type, and sequence answers to the standardized crop classes (Supplementary Table S1). |
-| [data/data_dictionary.csv](data/data_dictionary.csv) | Column types and descriptions. |
+| [data/cerrado_crop_labels_data_dictionary.csv](data/cerrado_crop_labels_data_dictionary.csv) | Column types and descriptions. |
 | [data/README.md](data/README.md) | Detailed data documentation, QC decisions, coordinate handling, and subset rules. |
 | [gee/modis.js](gee/modis.js) | Google Earth Engine script for the MODIS EVI time-series views used in interpretation. |
 | [gee/landsat.js](gee/landsat.js) | Google Earth Engine script for the Landsat composite and image-chip views used in interpretation. |
-| [decision_guidance/Interpreter decision guide.pdf](decision_guidance/) | A PDF interpretation guide  |
+| [decision_guidance/interpretation_decision_guide.pdf](decision_guidance/interpretation_decision_guide.pdf) | PDF interpretation guide aligned with manuscript Appendix A3  |
 
 
 ### Crop classes and selectable subsets
@@ -75,9 +75,39 @@ The [gee/](gee/) scripts listed under Released files generated the imagery views
 | --- | --- |
 | [gee/modis.js](gee/modis.js) | Generates MODIS EVI time-series views used to assess crop phenology. |
 | [gee/landsat.js](gee/landsat.js) | Generates Landsat composite and image-chip views used to assess seasonal and spatial context. |
-| `decision_rule/operational criteria used by interpreter.doc` | Interpreter guide covering crop-system and cropping-sequence decision rules, spatial screening, and interpretation limitations. |
+| [decision_guidance/interpretation_decision_guide.pdf](decision_guidance/interpretation_decision_guide.pdf) | Interpreter guide covering crop-system and cropping-sequence decision rules, spatial screening, and interpretation limitations. |
 
 The scripts run in the Google Earth Engine Code Editor and require an Earth Engine account.
+
+**Change the sample location.** In `gee/modis.js`, edit `POINT_COORDINATES` as
+`[longitude, latitude]` in decimal degrees. The included Cerrado point is an example,
+not a loop over all 170 locations. Run the script again after changing it. This script
+generates interpretation charts; it does not generate the public labels or rerun the
+MapBiomas/Spera comparisons.
+
+**MODIS settings.** MOD13Q1 is a nominal 250 m product. The viewer uses
+each image's native projection and native nominal scale. No additional smoothing, interpolation,
+gap filling, or QA-band screening is applied. Four consecutive six-season charts cover
+agricultural ending years 2001-2006, 2007-2012, 2013-2018 and 2019-2024, with calendar
+coverage from 2000-08-01 through 2024-07-31. `filterDate` end dates are exclusive.
+
+**Landsat defaults and dependencies.** The default location is the same Cerrado example,
+and the default selected window is August 1-July 31. Edit `initLon`, `initLat`, `initFrom`
+and `initTo`, or use the app controls. Existing URL parameters override these defaults;
+clear old `lon`, `lat`, `from` and `to` URL parameters if the old view persists.
+Image chips use agricultural ending-year labels. Date windows that span two agricultural
+seasons are explicitly marked. Calendar window lengths are calculated separately for
+each year, including leap years and the selected final day. The explorer retains its
+broader Landsat archive range; the paper's CEO frame uses ending years 2001-2024.
+
+The active external Earth Engine modules are
+`users/jstnbraaten/modules:rgb-timeseries/rgb-timeseries.js` and
+`users/jstnbraaten/modules:ls-composites`. The commented legacy `ee-lcb.js` import is
+not active. These modules belong to the Landsat compositing/charting toolchain and
+must remain accessible to the Earth Engine account. Their source is not bundled or
+version-pinned here, so this package is not a self-contained archive of those dependencies.
+The original Justin Braaten copyright and Apache 2.0 licence header are preserved.
+
 
 The accompanying paper provides the methodological detail needed to interpret these resources.
 
@@ -115,6 +145,6 @@ The release does not provide a complete history of every interpreter's pre-adjud
 
 The labels may support downstream crop mapping, benchmarking, or model development after selection appropriate to the research question. Response support and QC flags do not certify independent accuracy.
 
-## Citation and license
+## Citation
 
-Cite the accompanying article when using these data, and identify the dataset version and filtering policy used. Add the article's final bibliographic details and the authors' chosen data license before publication.
+Cite the accompanying article when using these data, and identify the dataset version and filtering policy used.
