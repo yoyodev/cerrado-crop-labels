@@ -1,13 +1,13 @@
 # A satellite-based, collaborative workflow and dataset of remotely interpreted crop type and crop rotation labels in the Brazilian Cerrado
 
-This repository accompanies a study of crop-type and cropping rotation labeling in the Brazilian Cerrado. Interpreters combined MODIS Enhanced Vegetation Index (EVI) time series with Landsat seasonal composites, phenology-based interpretation guidance, multi-interpreter review and documented quality control; and recorded their observations in Collect Earth Online (CEO). The repository provides the public remotely interpreted crop-label tables and documentation for harmonization, interpreter response support, review, and quality control.
+This repository accompanies a study of crop-type and cropping rotation labeling in the Brazilian Cerrado. Interpreters combined MODIS Enhanced Vegetation Index (EVI) time series with Landsat false-color composites, phenology-based interpretation guidance, multi-interpreter review and documented quality control; and recorded their observations in Collect Earth Online (CEO). The repository provides the public remotely interpreted crop-label tables and documentation for harmonization, interpreter response support, review, and quality control.
 
 The accompanying paper describes the full sampling design, interpretation protocol, spatial screening, relocation procedures, adjudication, and exclusion criteria. This README provides an overview; [data/README.md](data/README.md) describes the released data and filtering rules in detail.
 
 ## Interpretation workflow
 
 1. The sample comprises 150 locations selected from MapBiomas's stratified validation-reference points and 20 sampled from 2019 MapBiomas irrigation maps. Source attribution; these locations are not described as field-campaign observations.
-2. Interpreters screened the spatial context of each point-year using satellite imagery. MODIS EVI time series supplied phenological evidence, while Landsat composites supplied spatial and seasonal context for crop-type and cropping-sequence interpretation.
+2. Interpreters screened the spatial context of each point-year using satellite imagery. MODIS EVI time series supplied phenological evidence, while Landsat false-color composites supplied spatial and seasonal context for crop-type and cropping-sequence interpretation.
 3. Each location had three interpreter assignment slots. Available recorded responses were linked to those assignments; duplicated assignments were counted once, and missing responses and repeated records were tracked rather than counted as additional interpreters.
 4. Recorded responses were harmonized into crop classes. Review, adjudication, documented exclusions, and reviewed relocations were recorded where recoverable.
 5. The public point-year table preserves the complete sampling frame. Response-support tiers and separate candidate flags allow users to select a subset for their purpose.
@@ -43,7 +43,7 @@ The table includes original and final coordinates, anonymized interpreter respon
 | [data/cerrado_crop_labels_data_dictionary.csv](data/cerrado_crop_labels_data_dictionary.csv) | Column types and descriptions. |
 | [data/README.md](data/README.md) | Detailed data documentation, QC decisions, coordinate handling, and subset rules. |
 | [gee/modis.js](gee/modis.js) | Google Earth Engine script for the MODIS EVI time-series views used in interpretation. |
-| [gee/landsat.js](gee/landsat.js) | Google Earth Engine script for the Landsat composite and image-chip views used in interpretation. |
+| [gee/landsat.js](gee/landsat.js) | Google Earth Engine script for the Landsat false-color composite and image-chip views used in interpretation. |
 | [decision_guidance/interpretation_decision_guide.pdf](decision_guidance/interpretation_decision_guide.pdf) | PDF interpretation guide aligned with manuscript Appendix A3  |
 
 
@@ -74,7 +74,7 @@ The [gee/](gee/) scripts listed under Released files generated the imagery views
 | Resource | Role in interpretation |
 | --- | --- |
 | [gee/modis.js](gee/modis.js) | Generates MODIS EVI time-series views used to assess crop phenology. |
-| [gee/landsat.js](gee/landsat.js) | Generates Landsat composite and image-chip views used to assess seasonal and spatial context. |
+| [gee/landsat.js](gee/landsat.js) | Generates Landsat false-color composite and image-chip views used to assess seasonal and spatial context. |
 | [decision_guidance/interpretation_decision_guide.pdf](decision_guidance/interpretation_decision_guide.pdf) | Interpreter guide covering crop-system and cropping-sequence decision rules, spatial screening, and interpretation limitations. |
 
 The scripts run in the Google Earth Engine Code Editor and require an Earth Engine account.
@@ -92,22 +92,20 @@ agricultural ending years 2001-2006, 2007-2012, 2013-2018 and 2019-2024, with ca
 coverage from 2000-08-01 through 2024-07-31. `filterDate` end dates are exclusive.
 
 **Landsat defaults and dependencies.** The default location is the same Cerrado example,
-and the default selected window is August 1-July 31. Edit `initLon`, `initLat`, `initFrom`
-and `initTo`, or use the app controls. Existing URL parameters override these defaults;
-clear old `lon`, `lat`, `from` and `to` URL parameters if the old view persists.
-Image chips use agricultural ending-year labels. Date windows that span two agricultural
+and the selected interpretation window is March 1-May 31 (initFrom = '03-01',
+initTo = '05-31'). Edit initLon, initLat, initFrom
+and initTo, or use the app controls. Existing URL parameters override these defaults;
+clear old lon, lat, from and to URL parameters if the old view persists.
+Image chips use agricultural ending-year labels: March-May of calendar year Y falls
+within agricultural year Y. Date windows that span two agricultural
 seasons are explicitly marked. Calendar window lengths are calculated separately for
 each year, including leap years and the selected final day. The explorer retains its
 broader Landsat archive range; the paper's CEO frame uses ending years 2001-2024.
 
 The active external Earth Engine modules are
-`users/jstnbraaten/modules:rgb-timeseries/rgb-timeseries.js` and
-`users/jstnbraaten/modules:ls-composites`. The commented legacy `ee-lcb.js` import is
-not active. These modules belong to the Landsat compositing/charting toolchain and
-must remain accessible to the Earth Engine account. Their source is not bundled or
-version-pinned here, so this package is not a self-contained archive of those dependencies.
+users/jstnbraaten/modules:rgb-timeseries/rgb-timeseries.js and
+users/jstnbraaten/modules:ls-composites.
 The original Justin Braaten copyright and Apache 2.0 licence header are preserved.
-
 
 The accompanying paper provides the methodological detail needed to interpret these resources.
 

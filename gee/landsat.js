@@ -17,16 +17,14 @@
 
 // #############################################################################
 // ### IMPORT MODULES ###
-// External dependencies must remain accessible in Earth Engine. Their source
-// is not bundled or version-pinned here. The legacy ee-lcb import below is inactive.
 // #############################################################################
 
 // RGB time series charting module: https://github.com/jdbcode/ee-rgb-timeseries
 var rgbTs = require(
-  'users/jstnbraaten/modules:rgb-timeseries/rgb-timeseries.js');
+  'users/jstnbraaten/modules:rgb-timeseries/rgb-timeseries.js'); 
 
 // Landsat collection builder module: https://jdbcode.github.io/EE-LCB/
-// var lcb = require('users/jstnbraaten/modules:ee-lcb.js');
+// var lcb = require('users/jstnbraaten/modules:ee-lcb.js');  
 var lsc = require('users/jstnbraaten/modules:ls-composites');
 
 // #############################################################################
@@ -37,19 +35,19 @@ var initRun = 'false';
 var runUrl = ui.url.get('run', initRun);
 ui.url.set('run', runUrl);
 
-var initLon = -47.370359;
+var initLon = -46.752947;
 var lonUrl = ui.url.get('lon', initLon);
 ui.url.set('lon', lonUrl);
 
-var initLat = -16.75789;
+var initLat = -8.590856;
 var latUrl = ui.url.get('lat', initLat);
 ui.url.set('lat', latUrl);
 
-var initFrom = '08-01';
+var initFrom = '03-01';
 var fromUrl = ui.url.get('from', initFrom);
 ui.url.set('from', fromUrl);
 
-var initTo = '07-31';
+var initTo = '05-31';
 var toUrl = ui.url.get('to', initTo);
 ui.url.set('to', toUrl);
 
@@ -120,21 +118,19 @@ optionsLabel.style().set('margin', '16px 8px 2px 8px');
 // Information label.
 var infoLabel = ui.Label('About', sectionFont);
 
-// Information text.
+// Information text. 
 var aboutLabel = ui.Label(
   'This app shows a Landsat time series chart and image chips for selected ' +
   'locations within image composites. Images are median annual composites ' +
   'generated for a given time window (can cross the new year). Time series ' +
   'point colors are defined by RGB assignment to selected bands where ' +
   'intensity is based on the area-weighted mean pixel value within a 45 m ' +
-  'radius circle around the clicked point in the map. Chip labels use the ' +
-  'agricultural ending year: AY 2001 means August 2000-July 2001. ' +
-  'A selected window crossing the July/August boundary is marked as spanning seasons.',
+  'radius circle around the clicked point in the map.',
   infoFont);
 
 var appCodeLink = ui.Label({
   value: 'App source code',
-  style: {fontSize: '11px', color: '#505050', margin: '-4px 8px 0px 8px'},
+  style: {fontSize: '11px', color: '#505050', margin: '-4px 8px 0px 8px'}, 
   targetUrl: 'https://github.com/jdbcode/ee-rgb-timeseries/blob/main/landsat-timeseries-explorer.js'
 });
 
@@ -166,7 +162,7 @@ var indexPanel = ui.Panel(
 // RGB bands selection.
 var rgbLabel = ui.Label({value: 'RGB visualization', style: headerFont});
 var rgbList = ['SWIR1/NIR/GREEN', 'RED/GREEN/BLUE', 'NIR/RED/GREEN',
-               'NIR/SWIR1/RED']; // 'TCB/TCG/TCW',
+               'NIR/SWIR1/RED']; // 'TCB/TCG/TCW', 
 var rgbSelect = ui.Select({
   items: rgbList, placeholder: ui.url.get('rgb'),
   value: ui.url.get('rgb'), style: {stretch: 'horizontal'}
@@ -295,7 +291,7 @@ var OPTIONAL_PARAMS = {
 // // Set initial ee-lcb params: the date range is for CONUS summer.
 // var LCB_PROPS = {
 //   startYear: 1984,
-//   endYear: new Date().getFullYear(),
+//   endYear: new Date().getFullYear(), 
 //   startDate: startDayBox.getValue(),
 //   endDate: endDayBox.getValue(),
 //   sensors: ['LT05', 'LE07', 'LC08'],
@@ -330,27 +326,6 @@ function clearImgs() {
 }
 
 /**
- * Label a chip by its agricultural ending year, without shifting imagery dates.
- * AY Y runs from August of Y-1 through July of Y.
- * The composite lookup key remains its calendar start year.
- * Windows spanning two agricultural seasons cannot have one ending-year label.
- */
-function getCompositeChipLabel(startCalendarYear, fromMonthDay, toMonthDay) {
-  var startYear = Number(startCalendarYear);
-  var endYear = startYear + (toMonthDay < fromMonthDay ? 1 : 0);
-  var startMonth = Number(fromMonthDay.split('-')[0]);
-  var endMonth = Number(toMonthDay.split('-')[0]);
-  var firstAgriculturalYear = startYear + (startMonth >= 8 ? 1 : 0);
-  var lastAgriculturalYear = endYear + (endMonth >= 8 ? 1 : 0);
-  if (firstAgriculturalYear !== lastAgriculturalYear) {
-    return 'AY ' + firstAgriculturalYear + ' to ' + lastAgriculturalYear +
-      ' (spans seasons)';
-  }
-  return 'AY ' + lastAgriculturalYear + ' (' +
-    (lastAgriculturalYear - 1) + '-' + lastAgriculturalYear + ')';
-}
-
-/**
  * Displays image cards to the card panel.
  */
 function displayBrowseImg(col, aoiBox, aoiCircle) {
@@ -359,18 +334,18 @@ function displayBrowseImg(col, aoiBox, aoiCircle) {
   imgCardPanel.add(waitMsgImgPanel);
 
   var visParams = RGB_PARAMS[rgbSelect.getValue()];
-
-  var dates = col.aggregate_array('composite_start_year');
-
+  
+  var dates = col.aggregate_array('composite_year');
+  
   dates.evaluate(function(dates) {
     waitMsgImgPanel.style().set('shown', false);
     dates.forEach(function(date) {
-      var img = col.filter(ee.Filter.eq('composite_start_year', date)).first();
-
+      var img = col.filter(ee.Filter.eq('composite_year', date)).first();
+      
       var aoiImg = ee.Image().byte()
         .paint(ee.FeatureCollection(ee.Feature(aoiCircle)), 1, 2)
         .visualize({palette: AOI_COLOR});
-
+      
       var thumbnail = ui.Thumbnail({
         image: img.visualize(visParams).blend(aoiImg),
         params: {
@@ -380,13 +355,13 @@ function displayBrowseImg(col, aoiBox, aoiCircle) {
           format: 'PNG'
         }
       });
-
+      
       var imgCard = ui.Panel([
-        ui.Label(getCompositeChipLabel(date, startDayBox.getValue(), endDayBox.getValue()),
+        ui.Label(date,
           {margin: '4px 4px -6px 8px', fontSize: '13px', fontWeight: 'bold'}),
         thumbnail
       ], null, {margin: '4px 0px 0px 4px' , width: 'px'});
-
+      
       imgCardPanel.add(imgCard);
     });
   });
@@ -395,34 +370,29 @@ function displayBrowseImg(col, aoiBox, aoiCircle) {
 /**
  * Generates composite time series.
  */
-// Return exact calendar bounds for one selected annual window.
-// The selected final day is included; the returned end is exclusive.
-function getCompositeWindow(startYear, fromMonthDay, toMonthDay) {
-  var from = fromMonthDay.split('-').map(Number);
-  var to = toMonthDay.split('-').map(Number);
-  var endYear = startYear + (toMonthDay < fromMonthDay ? 1 : 0);
-  var start = new Date(Date.UTC(startYear, from[0] - 1, from[1]));
-  var endExclusive = new Date(Date.UTC(endYear, to[0] - 1, to[1] + 1));
-  return {
-    start: start.toISOString().slice(0, 10),
-    durationDays: (endExclusive.getTime() - start.getTime()) / 86400000
-  };
-}
-
 function getCol(geometry) {
-  var fromMonthDay = startDayBox.getValue();
-  var toMonthDay = endDayBox.getValue();
-  var col = ee.ImageCollection([]);
-  // Retain the original explorer's broad archive range. The CEO study uses AY 2001-2024.
-  for (var year = 1984; year <= new Date().getFullYear(); year++) {
-    var window = getCompositeWindow(year, fromMonthDay, toMonthDay);
-    var annualCollection = lsc.makeCompositeTs(
-      window.start, window.durationDays, 'days', 1, 'year', 1, geometry);
-    col = col.merge(annualCollection);
+  var startDate = '1984-' + startDayBox.getValue();
+  var compositeDuration = null;
+  if (endDayBox.getValue() >= startDayBox.getValue()) {
+    compositeDuration = ee.Date('1984-' + endDayBox.getValue())
+      .difference(ee.Date('1984-' + startDayBox.getValue()), 'days');
+  } else {
+    compositeDuration = ee.Date('1984-' + endDayBox.getValue())
+      .difference(ee.Date('1983-' + startDayBox.getValue()), 'days');
   }
-  return col.map(function(img) {
-    return img.set('composite_start_year', ee.Date(img.getNumber('start_time')).get('year'));
+  var compositeDurationUnit = 'days';
+  var stepValue = 1;
+  var stepUnit = 'year';
+  var nSteps = new Date().getFullYear() - 1984 + 1;
+  
+  var col = lsc.makeCompositeTs(
+    startDate, compositeDuration, compositeDurationUnit, stepValue, stepUnit, nSteps, geometry);
+
+  col = col.map(function(img) {
+    return img.set('composite_year', ee.Date(img.getNumber('start_time')).get('year'));
   });
+
+  return col; 
 }
 
 
@@ -443,12 +413,12 @@ function getCol(geometry) {
 function renderGraphics(coords) {
   // Get the selected RGB combo vis params.
   var visParams = RGB_PARAMS[rgbSelect.getValue()];
-
+  
   // Get the clicked point and buffer it.
   var point = ee.Geometry.Point(coords);
   var aoiCircle = point.buffer(45);
   var aoiBox = point.buffer(regionWidthSlider.getValue()*1000/2);
-
+  
   // Clear previous point from the Map.
   map.layers().forEach(function(el) {
     map.layers().remove(el);
@@ -457,20 +427,20 @@ function renderGraphics(coords) {
   // Add new point to the Map.
   map.addLayer(aoiCircle, {color: AOI_COLOR});
   map.centerObject(aoiCircle, 14);
-
+  
   // // Build annual time series collection.
   // LCB_PROPS['aoi'] = aoiBox;
   // LCB_PROPS['startDate'] = startDayBox.getValue();
   // LCB_PROPS['endDate'] = endDayBox.getValue();
   // lcb.props = lcb.setProps(LCB_PROPS);
-
+  
   // // Define annual collection year range as ee.List.
   // var years = ee.List.sequence(lcb.props.startYear, lcb.props.endYear);
   // var col = ee.ImageCollection.fromImages(years.map(imgColPlan));
 
   var col = getCol(aoiBox);
 
-  // Display the image chip time series.
+  // Display the image chip time series. 
   displayBrowseImg(col, aoiBox, aoiCircle);
 
   OPTIONAL_PARAMS['chartParams']['vAxis']['title'] = indexSelect.getValue();
@@ -509,8 +479,8 @@ function setParams() {
   ui.url.set('index', indexSelect.getValue());
   ui.url.set('rgb', rgbSelect.getValue());
   ui.url.set('chipwidth', regionWidthSlider.getValue());
-}
-
+}   
+  
 /**
  * Show/hide the submit button.
  */
@@ -542,7 +512,7 @@ function controlButtonHandler() {
     controlElements.style().set('shown', true);
     controlButton.setLabel('Options ❮');
   }
-
+  
   if(infoShow | controlShow) {
     controlPanel.style().set('width', CONTROL_PANEL_WIDTH);
   } else {
@@ -564,7 +534,7 @@ function infoButtonHandler() {
     infoElements.style().set('shown', true);
     infoButton.setLabel('About ❮');
   }
-
+  
   if(infoShow | controlShow) {
     controlPanel.style().set('width', CONTROL_PANEL_WIDTH);
   } else {
@@ -610,7 +580,7 @@ map.style().set('cursor', 'crosshair');
 map.setOptions('SATELLITE');
 map.setControlVisibility(
   {layerList: false, fullscreenControl: false, zoomControl: false});
-// Defaults use the Cerrado example; map clicks and URL parameters can select another point.
+//map.centerObject(ee.Geometry.Point([-122.91966, 44.24135]), 14);
 
 ui.root.clear();
 ui.root.add(splitPanel);
